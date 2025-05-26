@@ -79,7 +79,7 @@ def animate_seq(screen, board, piece, seq, speed):
         draw_step(screen, board, shape, x, y); time.sleep(speed)
 
     while board.can_place(shape, x, y+1): y+=1   # hard-drop final
-    lines, _ = board.place(shape, x, y)
+    lines, _  , of= board.place(shape, x, y)
     draw(screen, board.grid, 0, 0)
     time.sleep(speed)
     return lines
@@ -136,4 +136,4 @@ def replay(logs_root, speed):
 # ---------- main ----------
 if __name__ == "__main__":
 
-    replay("game",0.5)
+    replay("game",0.05)

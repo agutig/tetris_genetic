@@ -114,6 +114,9 @@ SHAPES = {
 # ——— Acciones elementales ———
 ACTIONS = ['left', 'right', 'rotate', 'drop']
 
+class GameOver(Exception):
+    """Se lanza cuando el juego ha terminado."""
+    pass
 
 class Board:
     """Gestiona la lógica del grid: colisiones, colocación y heurística."""
@@ -145,10 +148,17 @@ class Board:
         Fija la pieza y borra líneas completas.
         Devuelve el número de líneas eliminadas.
         """
+        overflow = False
         for dy, row in enumerate(shape):
             for dx, v in enumerate(row):
-                if v and y+dy >= 0:
-                    self.grid[y+dy, x+dx] = 1
+                if v:
+                    yy = y + dy
+                    if yy < 0:
+                        overflow = True        # parte de la pieza fuera
+                    else:
+                        self.grid[yy, x+dx] = 1
+
+
         full = [i for i in range(self.height) if self.grid[i].all()]
         if full:
             self.grid = np.delete(self.grid, full, axis=0)
@@ -156,7 +166,7 @@ class Board:
                 np.zeros((len(full), self.width), dtype=int),
                 self.grid
             ])
-        return len(full) , self.grid
+        return len(full) , self.grid , overflow
 
     def aggregate_height(self):
         """Suma de alturas de todas las columnas."""
@@ -178,11 +188,13 @@ class GameMaster:
     Almacena el estado global de la partida, permite simular o ejecutar
     un único turno con un vector de acciones, y guarda logs por turno.
     """
-    def __init__(self, logs_root="game"):
+    def __init__(self, logs_root="game", max_turns= 100):
         self.board      = Board()
         self.score      = 0
         self.turn       = 0
         self.logs_root  = logs_root
+        self.max_turns  = max_turns
+        self.game_over  = False
         os.makedirs(self.logs_root, exist_ok=True)
         self.next_piece = self._sample_piece()
 
@@ -218,9 +230,6 @@ class GameMaster:
           - best_action.npy
           - Logs.txt
         """
-        # 1) Actualizar estado
-        self.board = board
-        self.score += lines
 
         # 2) Preparar carpeta del turno
         turn_dir = os.path.join(self.logs_root, f"turn{self.turn}")
@@ -253,6 +262,22 @@ class GameMaster:
                 line = "".join(str(int(cell)) for cell in row)
                 f.write(line + "\n")
 
+    def _check_game_over(self):
+        """Comprueba si se ha alcanzado game over (turnos o altura)."""
+        # Límite de turnos
+        if self.max_turns is not None and self.turn >= self.max_turns:
+            self.game_over = True
+            raise GameOver(f"Se alcanzó el límite de {self.max_turns} turnos.")
+
+        # Colisión al aparecer la pieza
+        shapes = SHAPES[self.next_piece]
+        shape = shapes[0]
+        h = len(shape)
+        x = self.board.width // 2
+        y = -h
+        if not self.board.can_place(shape, x, y):
+            self.game_over = True
+            raise GameOver("No hay espacio para la nueva pieza: ¡Game Over!")
 
     def play_turn(self, action_seq):
         """
@@ -264,6 +289,10 @@ class GameMaster:
         Devuelve el siguiente estado (grid, next_piece).
         """
 
+        if self.game_over:
+            raise GameOver("")
+        
+        self._check_game_over()
 
         # Estado antes de jugar
         piece = self.next_piece
@@ -286,7 +315,7 @@ class GameMaster:
         ori, shape = 0, shapes[0]
         w, h = len(shape[0]), len(shape)
         x = board.width //2
-        y = -(h + 2) 
+        y = -h #-(h + 2) 
 
         for a in seq:
             if a == 'rotate':
@@ -309,9 +338,11 @@ class GameMaster:
 
 
 
-        lines,grid = board.place(shape, x, y)
+        lines,grid, overflow = board.place(shape, x, y)
+        if overflow:
+            raise GameOver("La pieza se ha quedado por encima del tablero: ¡Game Over!")
+
         agg_h = board.aggregate_height()
-
-
+        
         return lines, agg_h , board        # ← ahora solo dos valores
 
