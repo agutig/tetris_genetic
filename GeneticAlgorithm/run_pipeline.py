@@ -50,13 +50,13 @@ if __name__ == "__main__":
                    help="Directorio raíz donde se guardarán logs por turno")
     p.add_argument("--max-turns", type=int, default=100,
                    help="Número máximo de turnos a jugar")
-    p.add_argument("--pop-size", type=int,   default=30,
+    p.add_argument("--pop-size", type=int,   default=100,
                    help="Tamaño de población para el GA de cada turno")
-    p.add_argument("--gens",     type=int,   default=10,
+    p.add_argument("--gens",     type=int,   default=50,
                    help="Número de generaciones del GA por turno")
-    p.add_argument("--horizon",  type=int,   default=12,
+    p.add_argument("--horizon",  type=int,   default=15,
                    help="Longitud de la secuencia de acciones (genes)")
-    p.add_argument("--mut-rate", type=float, default=0.2,
+    p.add_argument("--mut-rate", type=float, default=0.05,
                    help="Probabilidad de mutación por gen")
 
     args = p.parse_args()

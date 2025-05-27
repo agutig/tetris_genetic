@@ -46,13 +46,10 @@ def decide_turn_action(simulate_fn,
         for _ in range(pop_size)
     ]
 
-
     log_lines = []
 
     # 2) Bucle de evolución
     for g in range(gens):
-
-
         # a) Evaluar fitness de cada cromosoma
         fitness_vals = [ simulate_fn(chromo) for chromo in population ]
 

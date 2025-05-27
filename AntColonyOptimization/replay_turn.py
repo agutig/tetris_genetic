@@ -110,6 +110,6 @@ def reproduce_turn(turn_dir,speed=0.5):
 
 # ——— main fijo ———
 if __name__=="__main__":
-    turn_dir = "game/turn0"   # <── ajusta al turno que quieras
+    turn_dir = "game/turn10"   # <── ajusta al turno que quieras
     speed    = 0.8
     reproduce_turn(turn_dir,speed)

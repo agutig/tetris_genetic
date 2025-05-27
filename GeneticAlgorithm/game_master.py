@@ -14,7 +14,7 @@ import copy
 import numpy as np
 
 # ——— Parámetros del tablero ———
-BOARD_WIDTH  = 10
+BOARD_WIDTH  = 10 
 BOARD_HEIGHT = 20
 
 # ——— Tetrominos y sus rotaciones ———
@@ -166,7 +166,7 @@ class Board:
                 np.zeros((len(full), self.width), dtype=int),
                 self.grid
             ])
-        return len(full) , self.grid , overflow
+        return len(full), self.grid , overflow
 
     def aggregate_height(self):
         """Suma de alturas de todas las columnas."""
@@ -176,7 +176,29 @@ class Board:
             if len(ys):
                 total += (self.height - ys[0])
         return total
-
+    
+    def holes(self):
+        """Cuenta los huecos (celdas vacías sobre celdas ocupadas)."""
+        holes = 0
+        for x in range(self.width):
+            found_block = False
+            for y in range(self.height):
+                if self.grid[y, x] == 1:
+                    found_block = True
+                elif found_block and self.grid[y, x] == 0:
+                    holes += 1
+        return holes
+    
+    def bumpiness(self):
+        """Calcula la 'bumpiness' (diferencia de altura entre columnas adyacentes)."""
+        total = 0
+        for x in range(self.width - 1):
+            h1 = np.where(self.grid[:,x])[0]
+            h2 = np.where(self.grid[:,x+1])[0]
+            if len(h1) and len(h2):
+                total += abs((self.height - h1[0]) - (self.height - h2[0]))
+        return total
+    
     def load(self, array_20x10: np.ndarray) -> None:
         """Sobrescribe el grid actual con el array pasado."""
         if array_20x10.shape != (self.height, self.width):
@@ -217,10 +239,17 @@ class GameMaster:
         Devuelve la fitness (líneas - 0.02 * altura agregada).
         """
         b2 = self.board.clone()
-        lines, agg_h, board = self._apply_sequence(b2, self.next_piece, action_seq)
-        return lines - 0.02 * agg_h
-    
-
+        lines_cleared, _, _ = self._apply_sequence(b2, self.next_piece, action_seq)
+        agg_height = b2.aggregate_height()
+        holes = b2.holes()
+        bumpiness = b2.bumpiness()
+        
+        return (
+            (+0.76) * (lines_cleared ** 2) +
+            (-0.51) * agg_height +
+            (-0.36) * holes +
+            (-0.18) * bumpiness 
+        )
 
     def _commit_and_save_turn(self, board, lines, agg_h, piece, action_seq):
         """
@@ -336,9 +365,7 @@ class GameMaster:
         while board.can_place(shape, x, y+1):
             y += 1
 
-
-
-        lines,grid, overflow = board.place(shape, x, y)
+        lines, grid, overflow = board.place(shape, x, y)
         if overflow:
             raise GameOver("La pieza se ha quedado por encima del tablero: ¡Game Over!")
 
