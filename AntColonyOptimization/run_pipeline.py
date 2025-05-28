@@ -15,8 +15,8 @@ import argparse
 from game_master import GameMaster
 from turn_decision_aco import decide_turn_action
 
-def run_pipeline(logs_root: str, max_turns: int, num_particles: int, horizon: int,
-                 inertia: float, global_acc: float, local_acc: float):
+def run_pipeline(logs_root: str, max_turns: int, horizon: int,
+                  num_ants: int, num_iters: int, alpha: float, rho: float, Q: float):
     # 1) Inicializar el “árbitro” del juego
     gm = GameMaster(logs_root=logs_root)
 
@@ -31,10 +31,11 @@ def run_pipeline(logs_root: str, max_turns: int, num_particles: int, horizon: in
             logs_root=logs_root,
             turn_idx=gm.turn,
             horizon=horizon,
-            num_particles=num_particles,
-            inertia=inertia,
-            global_acc=global_acc,
-            local_acc=local_acc
+            num_ants=num_ants,
+            num_iters=num_iters,
+            alpha=alpha,
+            rho=rho,
+            Q=Q
         )
 
         # c) Jugar ese turno, actualizar estado, score y logs
@@ -53,22 +54,25 @@ if __name__ == "__main__":
                    help="Número máximo de turnos a jugar")
     p.add_argument("--horizon", type=int, default=15,
                    help="Horizonte de búsqueda para el algoritmo PSO")
-    p.add_argument("--num-particles", type=int,   default=100,
-                   help="Número de partículas en el enjambre de PSO")
-    p.add_argument("--inertia", type=float, default=0.5,
-                   help="Inercia del algoritmo PSO")
-    p.add_argument("--global-acc", type=float, default=1.5,
-                   help="Factor de aceleración global del PSO")
-    p.add_argument("--local-acc", type=float, default=1.5,
-                   help="Factor de aceleración local del PSO")
+    p.add_argument("--num-ants", type=int, default=100,
+                   help="Número de hormigas en el algoritmo ACO")
+    p.add_argument("--num-iters", type=int, default=100,
+                   help="Número de iteraciones del algoritmo ACO")
+    p.add_argument("--alpha", type=float, default=1.0,
+                   help="Peso de la feromona en la decisión de las hormigas")
+    p.add_argument("--rho", type=float, default=0.25,
+                   help="Tasa de evaporación de la feromona")
+    p.add_argument("--Q", type=float, default=1.0,
+                   help="Constante de refuerzo para actualizar la feromona")
 
     args = p.parse_args()
     run_pipeline(
         logs_root = args.logs_root,
         max_turns = args.max_turns,
         horizon = args.horizon,
-        num_particles = args.num_particles,
-        inertia= args.inertia,
-        global_acc = args.global_acc,
-        local_acc = args.local_acc
+        num_ants = args.num_ants,
+        num_iters = args.num_iters,
+        alpha = args.alpha,
+        rho = args.rho,
+        Q = args.Q
     )
