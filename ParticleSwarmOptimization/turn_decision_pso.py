@@ -37,8 +37,10 @@ def decide_turn_action(simulate_fn,
     """
 
     # 0) Inicializa la carpeta de logs para este turno
-    turn_dir = os.path.join(logs_root, f"turn{turn_idx}")
-    os.makedirs(turn_dir, exist_ok=True)
+
+    if logs_root != "":
+        turn_dir = os.path.join(logs_root, f"turn{turn_idx}")
+        os.makedirs(turn_dir, exist_ok=True)
 
     # 1) Inicializa partículas aleatorias
     particles = {}
@@ -90,10 +92,10 @@ def decide_turn_action(simulate_fn,
     best_seq = decode_particle(global_best_position)
 
     # 4) Guardar logs y resultados
-    np.save(os.path.join(turn_dir, "best_action.npy"), np.array(best_seq, dtype=object))
-
-    with open(os.path.join(turn_dir, "Logs.txt"), "w") as f:
-        f.write("\n".join(log_lines))
-        f.write(f"\nFinal best fitness = {global_best_value:.4f}\n")
+    if logs_root != "":
+        np.save(os.path.join(turn_dir, "best_action.npy"), np.array(best_seq, dtype=object))
+        with open(os.path.join(turn_dir, "Logs.txt"), "w") as f:
+            f.write("\n".join(log_lines))
+            f.write(f"\nFinal best fitness = {global_best_value:.4f}\n")
 
     return best_seq

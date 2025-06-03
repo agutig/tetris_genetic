@@ -24,7 +24,7 @@ def run_pipeline(logs_root: str, max_turns: int, num_particles: int, horizon: in
         # 2) Bucle de turnos
         while gm.turn < max_turns:
             # a) Definir función de simulación de fitness para este turno
-            simulate_fn = gm.simulate_turn_PSO
+            simulate_fn = gm.simulate_turn
 
             # b) Ejecutar GA para decidir la mejor secuencia de acciones
             best_seq = decide_turn_action(

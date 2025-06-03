@@ -54,8 +54,9 @@ def decide_turn_action(simulate_fn,
     """
 
     # 0) Prepara la carpeta de logs para este turno
-    turn_dir = os.path.join(logs_root, f"turn{turn_idx}")
-    os.makedirs(turn_dir, exist_ok=True)
+    if logs_root != "":
+        turn_dir = os.path.join(logs_root, f"turn{turn_idx}")
+        os.makedirs(turn_dir, exist_ok=True)
 
     # 1) Inicializar fuentes de comida
     employees = {}
@@ -118,11 +119,13 @@ def decide_turn_action(simulate_fn,
             best_seq = employees[best_employee]['sequence']
 
         # 4) Guardar logs de esta iteración
-        np.save(os.path.join(turn_dir, f"employees_iter{iter}.npy"), employees)
+        if logs_root != "":
+            np.save(os.path.join(turn_dir, f"employees_iter{iter}.npy"), employees)
 
-    # 5) Guardar la mejor secuencia encontrada
-    with open(os.path.join(turn_dir, "Logs.txt"), "w") as f:
-        f.write(f"Final best fitness = {best_fitness:.4f}\n")
+    if logs_root != "":
+        # 5) Guardar la mejor secuencia encontrada
+        with open(os.path.join(turn_dir, "Logs.txt"), "w") as f:
+            f.write(f"Final best fitness = {best_fitness:.4f}\n")
+        np.save(os.path.join(turn_dir, "best_action.npy"), np.array(best_seq, dtype=object))
 
-    np.save(os.path.join(turn_dir, "best_action.npy"), np.array(best_seq, dtype=object))
     return best_seq

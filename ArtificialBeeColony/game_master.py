@@ -233,7 +233,8 @@ class GameMaster:
         self.logs_root  = logs_root
         self.max_turns  = max_turns
         self.game_over  = False
-        os.makedirs(self.logs_root, exist_ok=True)
+        if self.logs_root != "":
+            os.makedirs(self.logs_root, exist_ok=True)
         self.next_piece = self._sample_piece()
 
     def _sample_piece(self):
@@ -344,7 +345,8 @@ class GameMaster:
         # Clonamos y aplicamos secuencia sobre el clon
         b2 = self.board.clone()
         lines, agg_h, board = self._apply_sequence(b2, piece, action_seq)
-        self._commit_and_save_turn(b2, lines, agg_h, piece, action_seq)
+        if self.logs_root != "":
+            self._commit_and_save_turn(b2, lines, agg_h, piece, action_seq)
         self.turn += 1
 
         # Actualizamos el tablero real y la puntuación

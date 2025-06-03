@@ -1,0 +1,34 @@
+# config.yaml
+
+# Parámetros fijos que siempre se usarán en cada ejecución
+fixed:
+  # Número máximo de turnos a jugar
+  max_turns: 1000
+  # Horizon fijo para el PSO
+  horizon: 12
+
+# Parámetros variables: el gridsearch probará todas las combinaciones posibles
+variable:
+  # Número de partículas a probar en PSO
+  num_particles:
+    - 50
+    - 100
+    - 200
+
+  # Factor de inercia a probar
+  inertia:
+    - 0.3
+    - 0.5
+    - 0.7
+
+  # Factor de aceleración global a probar
+  global_acc:
+    - 1.0
+    - 1.5
+    - 2.0
+
+  # Factor de aceleración local a probar
+  local_acc:
+    - 1.0
+    - 1.5
+    - 2.0

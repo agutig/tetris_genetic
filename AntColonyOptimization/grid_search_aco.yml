@@ -1,0 +1,35 @@
+# config.yaml
+
+# Parámetros fijos que siempre se usarán en cada ejecución
+fixed:
+  # Número máximo de turnos a jugar
+  max_turns: 1000
+  # Horizon fijo para el algoritmo ACO
+  horizon: 12
+
+# Parámetros variables: el gridsearch probará todas las combinaciones posibles
+variable:
+  # Número de hormigas (num_ants) a probar
+  num_ants:
+    - 50
+
+  # Número de iteraciones (num_iters) a probar
+  num_iters:
+    - 50
+    - 51
+
+
+  # Peso de la feromona (alpha) a probar
+  alpha:
+    - 0.5
+
+
+  # Tasa de evaporación de la feromona (rho) a probar
+  rho:
+    - 0.1
+
+
+  # Constante de refuerzo de feromona (Q) a probar
+  Q:
+    - 0.5
+

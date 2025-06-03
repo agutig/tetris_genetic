@@ -37,8 +37,9 @@ def decide_turn_action(simulate_fn,
         best_seq: la secuencia de acciones óptima encontrada (lista de strings).
     """
     # 0) Prepara la carpeta de logs para este turno
-    turn_dir = os.path.join(logs_root, f"turn{turn_idx}")
-    os.makedirs(turn_dir, exist_ok=True)
+    if logs_root != "":
+        turn_dir = os.path.join(logs_root, f"turn{turn_idx}")
+        os.makedirs(turn_dir, exist_ok=True)
 
     # 1) Inicializar feromonas
     pheromones = {
@@ -58,6 +59,9 @@ def decide_turn_action(simulate_fn,
             for t in range(horizon):
                 # Decidir acción basada en feromonas y heurística
                 probs = pheromones[t] ** alpha
+                print("probs: " , probs)
+                print("alfa: " , alpha)
+                print("t: ", t)
                 probs /= np.sum(probs)
                 ant_action = np.random.choice(ACTIONS, p=probs)
                 sequence.append(ant_action)
@@ -75,17 +79,22 @@ def decide_turn_action(simulate_fn,
         for t in range(horizon):
             pheromones[t] *= (1 - rho)
 
+        print("pheromones 2: " , pheromones)
+
         for sequence, fitness in zip(all_ants, all_fitness):
             for t, action in enumerate(sequence):
                 action_idx = ACTIONS.index(action)
                 pheromones[t][action_idx] += Q * fitness
 
+        print("pheromones 3: " , pheromones)
         # 4) Guardar logs de esta iteración
-        np.save(os.path.join(turn_dir, f"pheromones_iter{iteration}.npy"), pheromones)
+        if logs_root != "":
+            np.save(os.path.join(turn_dir, f"pheromones_iter{iteration}.npy"), pheromones)
 
     # 5) Guardar la mejor secuencia encontrada
-    with open(os.path.join(turn_dir, "Logs.txt"), "w") as f:
-        f.write(f"Final best fitness = {best_fitness:.4f}\n")
+    if logs_root != "":
+        with open(os.path.join(turn_dir, "Logs.txt"), "w") as f:
+            f.write(f"Final best fitness = {best_fitness:.4f}\n")
 
-    np.save(os.path.join(turn_dir, "best_action.npy"), np.array(best_seq, dtype=object))
+        np.save(os.path.join(turn_dir, "best_action.npy"), np.array(best_seq, dtype=object))
     return best_seq
