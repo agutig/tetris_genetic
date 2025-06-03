@@ -12,7 +12,7 @@ Orquesta la ejecución completa de la partida turn-by-turn:
 """
 
 import argparse
-from game_master import GameMaster
+from game_master import GameMaster, GameOver
 from turn_decision_pso import decide_turn_action
 
 def run_pipeline(logs_root: str, max_turns: int, num_particles: int, horizon: int,
@@ -20,27 +20,32 @@ def run_pipeline(logs_root: str, max_turns: int, num_particles: int, horizon: in
     # 1) Inicializar el “árbitro” del juego
     gm = GameMaster(logs_root=logs_root)
 
-    # 2) Bucle de turnos
-    while gm.turn < max_turns:
-        # a) Definir función de simulación de fitness para este turno
-        simulate_fn = gm.simulate_turn_PSO
+    try:
+        # 2) Bucle de turnos
+        while gm.turn < max_turns:
+            # a) Definir función de simulación de fitness para este turno
+            simulate_fn = gm.simulate_turn_PSO
 
-        # b) Ejecutar GA para decidir la mejor secuencia de acciones
-        best_seq = decide_turn_action(
-            simulate_fn=simulate_fn,
-            logs_root=logs_root,
-            turn_idx=gm.turn,
-            horizon=horizon,
-            num_particles=num_particles,
-            inertia=inertia,
-            global_acc=global_acc,
-            local_acc=local_acc
-        )
+            # b) Ejecutar GA para decidir la mejor secuencia de acciones
+            best_seq = decide_turn_action(
+                simulate_fn=simulate_fn,
+                logs_root=logs_root,
+                turn_idx=gm.turn,
+                horizon=horizon,
+                num_particles=num_particles,
+                inertia=inertia,
+                global_acc=global_acc,
+                local_acc=local_acc
+            )
 
-        # c) Jugar ese turno, actualizar estado, score y logs
-        gm.play_turn(best_seq)
+            # c) Jugar ese turno, actualizar estado, score y logs
+            gm.play_turn(best_seq)
+
+    except GameOver:
+        print("Game Over alcanzado. Terminando la partida.")
 
     print(f"Pipeline completado: jugados {gm.turn} turnos, puntuación final = {gm.score}")
+    return gm.turn, gm.score
 
 
 if __name__ == "__main__":

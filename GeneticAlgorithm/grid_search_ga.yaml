@@ -1,0 +1,28 @@
+# config.yaml
+
+# Parámetros fijos que siempre se usarán en cada ejecución
+fixed:
+  # Número máximo de turnos a jugar
+  max_turns: 1000
+  # Horizon fijo para el GA
+  horizon: 12
+
+# Parámetros variables: el gridsearch probará todas las combinaciones posibles
+variable:
+  # Tamaños de población a probar
+  pop_size:
+    - 50
+    - 100
+    - 200
+
+  # Número de generaciones (gens) a probar
+  gens:
+    - 30
+    - 50
+    - 100
+
+  # Tasas de mutación a probar
+  mut_rate:
+    - 0.01
+    - 0.05
+    - 0.1

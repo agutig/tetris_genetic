@@ -210,14 +210,16 @@ class GameMaster:
     Almacena el estado global de la partida, permite simular o ejecutar
     un único turno con un vector de acciones, y guarda logs por turno.
     """
-    def __init__(self, logs_root="game", max_turns= 100):
+    def __init__(self, logs_root="game", max_turns= 10000):
         self.board      = Board()
         self.score      = 0
         self.turn       = 0
         self.logs_root  = logs_root
         self.max_turns  = max_turns
         self.game_over  = False
-        os.makedirs(self.logs_root, exist_ok=True)
+
+        if self.logs_root != "":
+            os.makedirs(self.logs_root, exist_ok=True)
         self.next_piece = self._sample_piece()
 
     def _sample_piece(self):
@@ -261,6 +263,8 @@ class GameMaster:
         """
 
         # 2) Preparar carpeta del turno
+
+
         turn_dir = os.path.join(self.logs_root, f"turn{self.turn}")
         os.makedirs(turn_dir, exist_ok=True)
 
@@ -328,7 +332,10 @@ class GameMaster:
         # Clonamos y aplicamos secuencia sobre el clon
         b2 = self.board.clone()
         lines, agg_h, board = self._apply_sequence(b2, piece, action_seq)
-        self._commit_and_save_turn(b2, lines, agg_h, piece, action_seq)
+
+        if self.logs_root != "":
+            self._commit_and_save_turn(b2, lines, agg_h, piece, action_seq)
+            
         self.turn += 1
 
         # Actualizamos el tablero real y la puntuación

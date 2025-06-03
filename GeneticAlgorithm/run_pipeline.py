@@ -12,7 +12,7 @@ Orquesta la ejecución completa de la partida turn-by-turn:
 """
 
 import argparse
-from game_master import GameMaster
+from game_master import GameMaster, GameOver
 from turn_decision_ga import decide_turn_action
 
 def run_pipeline(logs_root: str, max_turns: int,
@@ -20,26 +20,32 @@ def run_pipeline(logs_root: str, max_turns: int,
     # 1) Inicializar el “árbitro” del juego
     gm = GameMaster(logs_root=logs_root)
 
-    # 2) Bucle de turnos
-    while gm.turn < max_turns:
-        # a) Definir función de simulación de fitness para este turno
-        simulate_fn = gm.simulate_turn
+    try:
+        # 2) Bucle de turnos
+        while gm.turn < max_turns:
+            # a) Definir función de simulación de fitness para este turno
+            simulate_fn = gm.simulate_turn
 
-        # b) Ejecutar GA para decidir la mejor secuencia de acciones
-        best_seq = decide_turn_action(
-            simulate_fn=simulate_fn,
-            logs_root=logs_root,
-            turn_idx=gm.turn,
-            pop_size=pop_size,
-            gens=gens,
-            horizon=horizon,
-            mut_rate=mut_rate
-        )
+            # b) Ejecutar GA para decidir la mejor secuencia de acciones
+            best_seq = decide_turn_action(
+                simulate_fn=simulate_fn,
+                logs_root=logs_root,
+                turn_idx=gm.turn,
+                pop_size=pop_size,
+                gens=gens,
+                horizon=horizon,
+                mut_rate=mut_rate
+            )
 
-        # c) Jugar ese turno, actualizar estado, score y logs
-        gm.play_turn(best_seq)
+            # c) Jugar ese turno, actualizar estado, score y logs
+            gm.play_turn(best_seq)
+
+    except GameOver:
+        print("Game Over alcanzado. Terminando la partida.")
 
     print(f"Pipeline completado: jugados {gm.turn} turnos, puntuación final = {gm.score}")
+
+    return gm.turn, gm.score
 
 
 if __name__ == "__main__":
@@ -60,7 +66,7 @@ if __name__ == "__main__":
                    help="Probabilidad de mutación por gen")
 
     args = p.parse_args()
-    run_pipeline(
+    _,_ = run_pipeline(
         logs_root = args.logs_root,
         max_turns = args.max_turns,
         pop_size  = args.pop_size,

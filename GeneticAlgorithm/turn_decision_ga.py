@@ -37,8 +37,10 @@ def decide_turn_action(simulate_fn,
     """
 
     # Prepara la carpeta de logs para este turno
-    turn_dir = os.path.join(logs_root, f"turn{turn_idx}")
-    os.makedirs(turn_dir, exist_ok=True)
+
+    if logs_root != "":
+        turn_dir = os.path.join(logs_root, f"turn{turn_idx}")
+        os.makedirs(turn_dir, exist_ok=True)
 
     # 1) Inicializa población aleatoria
     population = [
@@ -65,7 +67,9 @@ def decide_turn_action(simulate_fn,
 
         # c) Guardar población actual
         pop_arr = np.array(population, dtype=object)
-        np.save(os.path.join(turn_dir, f"population_gen{g}.npy"), pop_arr)
+
+        if logs_root != "":
+            np.save(os.path.join(turn_dir, f"population_gen{g}.npy"), pop_arr)
 
         # d) Selección (torneo de tamaño 3)
         parents = []
@@ -98,10 +102,12 @@ def decide_turn_action(simulate_fn,
     log_lines.append(f"Final best fitness = {best_fit:.4f}")
 
     # 4) Guardar Logs.txt y best_action.npy
-    with open(os.path.join(turn_dir, "Logs.txt"), "w") as f:
-        f.write("\n".join(log_lines))
 
-    np.save(os.path.join(turn_dir, "best_action.npy"),
-            np.array(best_seq, dtype=object))
+    if logs_root != "":
+        with open(os.path.join(turn_dir, "Logs.txt"), "w") as f:
+            f.write("\n".join(log_lines))
+
+        np.save(os.path.join(turn_dir, "best_action.npy"),
+                np.array(best_seq, dtype=object))
 
     return best_seq

@@ -226,7 +226,7 @@ class GameMaster:
     Almacena el estado global de la partida, permite simular o ejecutar
     un único turno con un vector de acciones, y guarda logs por turno.
     """
-    def __init__(self, logs_root="game", max_turns= 100):
+    def __init__(self, logs_root="game", max_turns= 10000):
         self.board      = Board()
         self.score      = 0
         self.turn       = 0
