@@ -13,10 +13,11 @@ variable:
   num_ants:
     - 50
 
+
   # Número de iteraciones (num_iters) a probar
   num_iters:
     - 50
-    - 51
+
 
 
   # Peso de la feromona (alpha) a probar
@@ -32,4 +33,5 @@ variable:
   # Constante de refuerzo de feromona (Q) a probar
   Q:
     - 0.5
+    - 0.6
 
