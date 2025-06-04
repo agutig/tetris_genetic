@@ -3,7 +3,7 @@
 # Parámetros fijos que siempre se usarán en cada ejecución
 fixed:
   # Número máximo de turnos a jugar
-  max_turns: 100
+  max_turns: 1000
   # Horizon fijo para el GA
   horizon: 12
 
