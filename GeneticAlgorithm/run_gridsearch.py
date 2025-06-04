@@ -114,7 +114,7 @@ if __name__ == "__main__":
     parser.add_argument(
         "--output",
         type=str,
-        default="GeneticAlgorithm/results.csv",
+        default="GeneticAlgorithm/results_ga.csv",
         help="Nombre del CSV donde guardar resultados."
     )
     args = parser.parse_args()
