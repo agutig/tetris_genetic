@@ -1,12 +1,13 @@
-This repository contains a folder per each algorithm tested with the same architecture. This schema was followed to follow a plug and play for each algorithm easily. Each one contains a;
+This repository organizes algorithms into separate folders, each with the same architecture. This structure is designed to enable a plug-and-play approach for each algorithm. Each folder contains:
 
-* game master.py : Contains a class Acts as the main engine of tetris. Calculates scores, keeps the game state, allows to simulate a turn multiple times, etc...
-* turn_decition_xxx.py: a function that Runs the algotihm logic (per turn, as it is designed to be runned from scratch for each game state)
+* **`game_master.py`**: Defines a class that serves as the main Tetris engine. It manages the game state, calculates scores, and provides functionality to simulate multiple turns—allowing the evaluation of different game scenarios and strategies.
 
-* run_pipeline.py: Calls the game master object + game loop + turn_decition function to run a full game with an specific configuration. This is the file you need to call
-                    to run a game!
+* **`turn_decision_<algorithm>.py`**: Implements a function that runs the algorithm’s logic for a single turn (i.e., it is designed to be invoked from scratch on each game state). It returns the chosen action set according to that algorithm’s strategy.
 
-* replay_turn.py: Allows to visualiza a replay of a turn evolution already computed. This was done for debugging but it is also quite interesting seeing how the algorithm evolves.
-* replay_game.py : Replays and entire, already loaded, game from start to end just just the final decitions taken
+* **`run_pipeline.py`**: Instantiates the game master, starts the game loop, and calls the turn decision function each time a new piece appears—running a full game with the specified configuration. Use this script to execute a complete game session.
 
-* run_gridsearch.py: Is a wrapper that calls multipletimes run_pipeline with different configurations (stored in grid_Seach.yml) and outputs a csv files with the results.
+* **`replay_turn.py`**: Loads a previously computed turn and visualizes how the board evolves over that turn. Originally created for debugging, it’s also useful for observing in detail how the algorithm evaluates different placements in real time.
+
+* **`replay_game.py`**: Replays an entire, already computed game from start to finish—showing only the final decisions taken on each turn. Use this to review overall strategy and key moments after a run has finished.
+
+* **`run_gridsearch.py`**: Acts as a wrapper that calls `run_pipeline.py` multiple times with different configurations stored in `grid_search.yml`. It outputs a CSV file summarizing results for each configuration (e.g., final score, lines cleared, runtime).
