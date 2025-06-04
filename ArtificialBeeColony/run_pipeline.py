@@ -57,15 +57,15 @@ if __name__ == "__main__":
     )
     p.add_argument("--logs-root", type=str, default="game",
                    help="Directorio raíz donde se guardarán logs por turno")
-    p.add_argument("--max-turns", type=int, default=100,
+    p.add_argument("--max-turns", type=int, default=10000,
                    help="Número máximo de turnos a jugar")
     p.add_argument("--horizon", type=int, default=15,
                    help="Horizonte de búsqueda para el algoritmo PSO")
-    p.add_argument("--num-employees", type=int, default=100,
+    p.add_argument("--num-employees", type=int, default=1000,
                    help="Número de abejas empleadas (fuentes de comida)")
-    p.add_argument("--num-iters", type=int, default=100,
+    p.add_argument("--num-iters", type=int, default=1000,
                    help="Número de iteraciones del algoritmo ABC")
-    p.add_argument("--max-neigh-dist", type=int, default=3,
+    p.add_argument("--max-neigh-dist", type=int, default=4,
                    help="Distancia máxima de mutación para vecinos")
     p.add_argument("--mutation-rate", type=float, default=0.2,
                    help="Tasa de mutación para generar vecinos")
