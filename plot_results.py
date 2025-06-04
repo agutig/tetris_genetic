@@ -152,7 +152,7 @@ def generate_plots(file_path, output_dir, max_examples=10):
 
 def main():
     # Edit this line to the name of your CSV file
-    file_path = 'results_abc.csv'  # Change to your file name
+    file_path = 'results_ga.csv'  # Change to your file name
     if not os.path.isfile(file_path):
         print(f"The file '{file_path}' does not exist.")
         return
